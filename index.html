@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>dinaemotion</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link rel="icon" type="image/jpeg" sizes="32x32" href="favicon.jpg" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              uyeRed: "#be1520",
+              uyeBlue: "#074d73",
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              slideIn: {
+                '0%': { transform: 'translateX(100%)', opacity: '0' },
+                '100%': { transform: 'translateX(0)', opacity: '1' },
+              }
+            },
+            animation: {
+              fadeIn: 'fadeIn 0.2s ease-out forwards',
+              slideIn: 'slideIn 0.3s ease-out forwards',
+            }
+          },
+        },
+      };
+    </script>
+
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body class="bg-gradient-to-b from-slate-100 via-slate-50 to-slate-100 text-slate-900 min-h-screen flex flex-col">
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <header class="bg-uyeBlue text-slate-50 shadow-md sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto flex flex-col gap-2 sm:flex-row items-center justify-between px-4 py-3">
+        <div class="text-xs tracking-[0.2em] uppercase font-semibold select-none cursor-pointer" onclick="location.reload()">dinaemotion</div>
+        <nav class="flex gap-2">
+          <button data-view="home" class="menu-btn active px-4 py-1.5 rounded-full text-sm bg-white text-uyeBlue shadow-sm transition-colors duration-200">Inicio</button>
+          <button data-view="moderator" class="menu-btn px-4 py-1.5 rounded-full text-sm text-slate-100 hover:bg-white/10 transition-colors duration-200">Moderador</button>
+          <button data-view="participant" class="menu-btn px-4 py-1.5 rounded-full text-sm text-slate-100 hover:bg-white/10 transition-colors duration-200">Participante</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-6 space-y-6 flex-1 w-full">
+      <section id="view-home" class="view active space-y-4 animate-fadeIn">
+        
+        <div class="max-w-3xl w-full rounded-2xl mx-auto mt-4 mb-5 overflow-hidden shadow-md bg-slate-200">
+          <img
+            src="img/portada.jpg"
+            alt="Imagen principal dinaemotion"
+            class="w-full h-auto object-cover"
+            loading="lazy"
+          />
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 mb-2">
+          <button class="home-role-btn px-6 py-2 rounded-full text-sm font-medium bg-white text-uyeBlue shadow-md border hover:shadow-lg transition-shadow" data-go="moderator">
+            Soy moderador/a
+          </button>
+          <button class="home-role-btn px-6 py-2 rounded-full text-sm font-medium bg-white text-uyeBlue shadow-md border hover:shadow-lg transition-shadow" data-go="participant">
+            Soy participante
+          </button>
+        </div>
+      </section>
+
+
+      <section id="view-moderator" class="view space-y-4 animate-fadeIn">
+
+        <h2 class="text-xl font-semibold text-slate-800">Panel Moderador</h2>
+
+        <div class="card bg-white rounded-xl shadow-md border p-4 space-y-3">
+          <div class="grid sm:grid-cols-[2fr,3fr] gap-3 items-end">
+            <div>
+              <label for="mod-session-id" class="block text-xs font-medium text-slate-600 mb-1">Código de sesión</label>
+              <input id="mod-session-id" type="text" autocomplete="off" class="w-full rounded-lg border px-3 py-2 text-sm bg-slate-50 focus:ring-2 focus:ring-uyeBlue focus:outline-none transition-all" />
+              <p id="current-session-chip" class="text-[11px] text-slate-500 mt-1 font-mono select-all">—</p>
+            </div>
+
+            <div>
+              <label for="mod-question" class="block text-xs font-medium text-slate-600 mb-1">Pregunta para la sesión</label>
+              <input id="mod-question" type="text" autocomplete="off" class="w-full rounded-lg border px-3 py-2 text-sm bg-slate-50 focus:ring-2 focus:ring-uyeBlue focus:outline-none transition-all" placeholder="Ej: ¿Cómo te sientes hoy?" />
+            </div>
+          </div>
+
+          <button id="btn-mod-start" class="px-6 py-2 rounded-full text-sm font-medium bg-uyeRed text-white hover:bg-red-700 transition-colors shadow-sm">
+            Crear / iniciar sesión
+          </button>
+
+          <p class="text-xs text-slate-600"><strong>Estado:</strong> <span id="mod-status" class="text-slate-500">Sin iniciar</span></p>
+        </div>
+
+        <div class="card bg-white rounded-xl shadow-md border p-4 space-y-2">
+          <h3 class="text-sm font-semibold flex items-center gap-2">
+            Conexiones 
+            <span id="connected-badge" class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[10px]">0</span>
+          </h3>
+          <ul id="mod-connections-list" class="text-xs space-y-1 max-h-32 overflow-y-auto pr-2">
+            <li class="text-slate-400 italic">Esperando participantes...</li>
+          </ul>
+        </div>
+
+        <div class="card bg-white rounded-xl shadow-md border p-4 space-y-3">
+          <h3 class="text-sm font-semibold">Enlace para participantes</h3>
+
+          <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg border">
+            <a id="mod-join-url" href="#" target="_blank" class="text-xs text-uyeBlue underline truncate flex-1">Aún no generada</a>
+            <button id="btn-copy-url" class="shrink-0 px-3 py-1 rounded-md text-xs bg-slate-800 text-white hover:bg-slate-900 transition-colors">Copiar</button>
+          </div>
+
+          <div id="mod-qr" class="flex justify-center mt-3 p-2 bg-white rounded-lg"></div>
+        </div>
+
+        <div class="card bg-white rounded-xl shadow-md border p-4 space-y-2 bg-slate-50/50">
+          <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wide text-[10px]">En proyección</h3>
+          <p id="proj-question" class="big-question text-xl font-bold text-uyeBlue leading-snug">—</p>
+        </div>
+
+        <div class="card bg-white rounded-xl shadow-md border p-4 space-y-3">
+          <div class="flex justify-between items-end">
+            <h3 class="text-sm font-semibold">Respuestas visuales</h3>
+            <p class="text-xs text-slate-500">
+              <strong id="responses-count" class="text-slate-900 text-sm">0</strong> respuestas recibidas
+            </p>
+          </div>
+
+          <div id="mod-selections" class="grid gap-3 sm:grid-cols-3 grid-cols-2">
+            </div>
+        </div>
+      </section>
+
+      <section id="view-participant" class="view space-y-4 animate-fadeIn">
+        <h2 class="text-xl font-semibold">Participante</h2>
+
+        <div id="part-login-card" class="card bg-white rounded-xl shadow-md border p-4 space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Tu nombre</label>
+              <input id="part-name" type="text" autocomplete="off" class="w-full rounded-lg border px-3 py-2 text-sm bg-slate-50 focus:ring-2 focus:ring-uyeBlue focus:outline-none transition-all" placeholder="Nombre o apodo" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Código de sesión</label>
+              <input id="part-session-id" type="text" autocomplete="off" class="w-full rounded-lg border px-3 py-2 text-sm bg-slate-50 focus:ring-2 focus:ring-uyeBlue focus:outline-none transition-all" />
+            </div>
+          </div>
+
+          <button id="btn-part-join" class="px-6 py-2 rounded-full text-sm font-medium bg-uyeRed text-white hover:bg-red-700 transition-colors shadow-sm w-full sm:w-auto">
+            Unirme
+          </button>
+
+          <p class="text-xs"><strong>Estado:</strong> <span id="part-status" class="text-slate-500">Sin conectar</span></p>
+        </div>
+
+        <div id="part-question-container" class="card bg-white rounded-xl shadow-md border p-4 transition-opacity duration-500 opacity-50 pointer-events-none">
+          <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Pregunta del moderador</h3>
+          <p id="part-question" class="big-question text-lg font-semibold text-uyeBlue">—</p>
+        </div>
+
+        <div id="part-selection-area" class="card bg-white rounded-xl shadow-md border p-4 space-y-3 transition-opacity duration-500 opacity-50 pointer-events-none">
+          <div class="flex flex-wrap justify-between items-center gap-2 sticky top-14 bg-white z-10 py-2 border-b">
+            <h3 class="text-sm font-semibold">Elige dos fotografías</h3>
+            
+            <div class="flex items-center gap-3">
+              <span id="selection-counter" class="text-xs font-mono font-medium text-slate-500 bg-slate-100 px-2 py-1 rounded-md">0/2</span>
+              <button id="btn-part-send" disabled class="px-5 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-md">
+                Enviar
+              </button>
+            </div>
+          </div>
+
+          <div id="part-waiting-msg" class="hidden text-center py-10">
+            <div class="inline-block p-4 rounded-full bg-green-50 text-green-700 mb-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+            </div>
+            <p class="font-medium text-slate-800">¡Selección enviada!</p>
+            <p class="text-sm text-slate-500 mt-1">Espera a que el moderador revise las respuestas.</p>
+          </div>
+
+          <div
+           id="part-images"
+           class="images-grid grid gap-2 sm:grid-cols-6 grid-cols-3 pb-2">
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="selection-modal" class="modal hidden fixed inset-0 z-40 flex items-center justify-center opacity-0 transition-opacity duration-300">
+      <div class="modal-backdrop absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+
+      <div class="modal-content relative max-w-6xl w-full mx-4 bg-slate-900 text-white rounded-2xl p-6 max-h-[90vh] flex flex-col overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300">
+        <h3 id="modal-username" class="text-xl font-bold mb-4 text-center text-slate-200"></h3>
+        <div id="modal-images" class="flex flex-col sm:flex-row gap-6 justify-center items-center flex-1 min-h-0"></div>
+
+        <div class="flex justify-center gap-3 mt-6">
+          <button id="modal-fullscreen" class="px-4 py-2 rounded-full bg-slate-700 text-white hover:bg-slate-600 transition-colors text-sm">Pantalla completa</button>
+          <button id="modal-close" class="px-4 py-2 rounded-full bg-white text-slate-900 hover:bg-slate-200 transition-colors text-sm font-medium">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="image-modal" class="modal hidden fixed inset-0 z-40 flex items-center justify-center opacity-0 transition-opacity duration-300">
+      <div class="modal-backdrop absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+      <div class="modal-content relative max-w-lg w-full mx-4 bg-white text-black rounded-2xl p-5 shadow-2xl transform scale-95 transition-transform duration-300">
+        <h3 class="font-semibold mb-3 text-slate-700 text-center">Vista previa</h3>
+        
+        <div class="bg-slate-100 rounded-xl p-2 mb-4 flex justify-center">
+            <img id="image-modal-img" class="max-h-[60vh] object-contain rounded-lg shadow-sm" />
+        </div>
+
+        <div class="flex justify-end gap-3">
+          <button id="image-modal-close" class="px-4 py-2 rounded-full bg-slate-200 hover:bg-slate-300 transition-colors text-sm text-slate-800">Cerrar</button>
+          <button id="image-modal-select" class="px-4 py-2 rounded-full bg-uyeBlue text-white hover:bg-[#063a57] transition-colors text-sm font-medium shadow-md">Seleccionar</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
